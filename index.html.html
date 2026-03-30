@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MLEA — Psychometric Test Knowledge Base</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Source+Sans+Pro:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* MLEA Brand Palette */
+    --teal: #164D52;
+    --teal-light: #1e6268;
+    --teal-dark: #0f3a3e;
+    --gold: #B2A075;
+    --gold-light: #c4b48f;
+    --gold-dark: #9a8a63;
+    --cream: #FFFAF6;
+    --cream-warm: #F4E9E4;
+    --bg: #FAF7F4;
+    --card: #ffffff;
+    --text: #4a4a4a;
+    --text-light: #737373;
+    --text-heading: #164D52;
+    --border: #e8e0d8;
+    --source-bg: #f3eeea;
+    --source-border: #ddd4cb;
+    --danger: #c0392b;
+    --success: #27ae60;
+    --radius: 10px;
+    --font-heading: 'Playfair Display', Georgia, 'Times New Roman', serif;
+    --font-body: 'Source Sans Pro', 'Segoe UI', system-ui, sans-serif;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: var(--font-body); background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column; }
+
+  /* ── Header ── */
+  .header { background: linear-gradient(135deg, var(--teal-dark) 0%, var(--teal) 60%, var(--teal-light) 100%); color: var(--cream); padding: 1.1rem 1.5rem; display: flex; align-items: center; gap: .85rem; flex-shrink: 0; }
+  .header-icon { width: 40px; height: 40px; border-radius: 10px; background: rgba(178,160,117,.25); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .header-text { flex: 1; }
+  .header h1 { font-family: var(--font-heading); font-size: 1.2rem; font-weight: 600; color: var(--cream); letter-spacing: .3px; }
+  .header p { font-size: .78rem; opacity: .7; margin-top: 2px; font-weight: 300; }
+  .header-actions { display: flex; gap: .5rem; align-items: center; }
+  .hdr-btn { padding: .4rem .8rem; border-radius: 6px; border: 1px solid var(--gold); background: rgba(178,160,117,.15); color: var(--cream); font-size: .78rem; cursor: pointer; transition: all .2s; display: flex; align-items: center; gap: .35rem; font-weight: 500; font-family: var(--font-body); }
+  .hdr-btn:hover { background: rgba(178,160,117,.3); }
+  .hdr-btn svg { width: 15px; height: 15px; }
+  .status-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .status-dot.ok { background: #6ee7a0; }
+  .status-dot.err { background: #f87171; }
+  .status-dot.none { background: var(--gold-light); }
+
+  /* ── Chat area ── */
+  .chat-area { flex: 1; overflow-y: auto; padding: 1.5rem 1rem; display: flex; flex-direction: column; gap: 1rem; background: var(--bg); }
+  .chat-area::-webkit-scrollbar { width: 6px; }
+  .chat-area::-webkit-scrollbar-thumb { background: var(--gold-light); border-radius: 3px; }
+
+  /* ── Messages ── */
+  .msg { max-width: 760px; width: 100%; margin: 0 auto; display: flex; gap: .75rem; animation: fadeUp .3s ease; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .msg-user { justify-content: flex-end; }
+  .msg-user .bubble { background: var(--teal); color: var(--cream); border-radius: var(--radius) var(--radius) 4px var(--radius); padding: .85rem 1.15rem; font-size: .95rem; line-height: 1.55; }
+  .msg-ai { justify-content: flex-start; }
+  .msg-ai .avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, var(--teal) 0%, var(--teal-light) 100%); display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; border: 2px solid var(--gold); }
+  .msg-ai .avatar svg { width: 17px; height: 17px; }
+  .msg-ai .bubble { background: var(--card); border: 1px solid var(--border); border-radius: 4px var(--radius) var(--radius) var(--radius); padding: 1rem 1.25rem; font-size: .93rem; line-height: 1.7; box-shadow: 0 1px 6px rgba(22,77,82,.06); }
+  .msg-ai .bubble p { margin-bottom: .6rem; }
+  .msg-ai .bubble p:last-child { margin-bottom: 0; }
+  .msg-ai .bubble ul, .msg-ai .bubble ol { margin: .4rem 0 .7rem 1.2rem; }
+  .msg-ai .bubble li { margin-bottom: .35rem; }
+  .msg-ai .bubble strong { color: var(--teal); }
+  .msg-ai .bubble table { width: 100%; border-collapse: collapse; margin: .6rem 0; font-size: .88rem; }
+  .msg-ai .bubble th { background: var(--teal); color: var(--cream); padding: .55rem .7rem; text-align: left; font-weight: 600; font-size: .83rem; font-family: var(--font-body); }
+  .msg-ai .bubble td { padding: .55rem .7rem; border-bottom: 1px solid var(--border); }
+  .msg-ai .bubble tr:nth-child(even) td { background: var(--cream); }
+  .msg-ai .bubble code { background: var(--cream-warm); padding: .15rem .4rem; border-radius: 4px; font-size: .87rem; color: var(--teal); }
+  .msg-ai .bubble h3 { font-family: var(--font-heading); font-size: 1rem; margin: .8rem 0 .4rem; color: var(--teal); font-weight: 600; }
+
+  /* ── Sources ── */
+  .sources { margin-top: .75rem; padding-top: .65rem; border-top: 1px solid var(--border); }
+  .sources-label { font-size: .73rem; font-weight: 600; color: var(--gold-dark); text-transform: uppercase; letter-spacing: .6px; margin-bottom: .4rem; }
+  .source-chip { display: inline-flex; align-items: center; gap: .3rem; padding: .3rem .65rem; background: var(--source-bg); border: 1px solid var(--source-border); border-radius: 6px; font-size: .78rem; color: var(--teal); margin: .2rem .3rem .2rem 0; font-weight: 500; }
+  .source-chip svg { width: 12px; height: 12px; flex-shrink: 0; }
+
+  /* ── Typing ── */
+  .typing { display: flex; gap: 4px; padding: 4px 0; }
+  .typing span { width: 7px; height: 7px; border-radius: 50%; background: var(--gold); animation: blink 1.2s infinite; }
+  .typing span:nth-child(2) { animation-delay: .2s; }
+  .typing span:nth-child(3) { animation-delay: .4s; }
+  @keyframes blink { 0%,60%,100% { opacity: .3; } 30% { opacity: 1; } }
+
+  /* ── Suggestions ── */
+  .suggestions { max-width: 760px; width: 100%; margin: 0 auto; }
+  .suggestions-label { font-size: .82rem; color: var(--text-light); margin-bottom: .5rem; }
+  .suggestion-chips { display: flex; flex-wrap: wrap; gap: .45rem; }
+  .suggestion-chip { padding: .55rem .95rem; background: var(--card); border: 1px solid var(--border); border-radius: 20px; font-size: .85rem; color: var(--text); cursor: pointer; transition: all .2s; font-family: var(--font-body); }
+  .suggestion-chip:hover { border-color: var(--gold); color: var(--teal); background: var(--cream); }
+
+  /* ── Welcome ── */
+  .welcome { max-width: 620px; margin: 0 auto; text-align: center; padding: 2.5rem 1rem 1.5rem; }
+  .welcome-icon { width: 72px; height: 72px; border-radius: 50%; background: linear-gradient(135deg, var(--teal), var(--teal-light)); display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; border: 3px solid var(--gold); }
+  .welcome h2 { font-family: var(--font-heading); font-size: 1.5rem; margin-bottom: .5rem; color: var(--teal); font-weight: 600; }
+  .welcome h2 span { color: var(--gold); }
+  .welcome p { font-size: .92rem; color: var(--text-light); line-height: 1.65; margin-bottom: .5rem; font-weight: 300; }
+  .welcome .setup-hint { background: var(--cream-warm); border: 1px solid var(--source-border); border-radius: 10px; padding: .85rem 1rem; font-size: .85rem; color: var(--teal-dark); margin-top: 1rem; line-height: 1.55; }
+  .welcome .setup-hint a { color: var(--teal); font-weight: 600; cursor: pointer; text-decoration: underline; }
+
+  /* ── Input bar ── */
+  .input-bar { flex-shrink: 0; border-top: 1px solid var(--border); background: var(--card); padding: .85rem 1rem; }
+  .input-wrap { max-width: 760px; margin: 0 auto; display: flex; gap: .5rem; }
+  .input-wrap input { flex: 1; padding: .75rem 1rem; border: 1.5px solid var(--border); border-radius: 24px; font-size: .95rem; outline: none; background: var(--cream); transition: border .2s; font-family: var(--font-body); color: var(--text); }
+  .input-wrap input:focus { border-color: var(--teal); }
+  .input-wrap input::placeholder { color: var(--text-light); font-weight: 300; }
+  .send-btn { width: 44px; height: 44px; border-radius: 50%; border: none; background: var(--teal); color: var(--cream); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background .15s; flex-shrink: 0; }
+  .send-btn:hover { background: var(--teal-light); }
+  .send-btn:disabled { opacity: .4; cursor: default; }
+  .powered { text-align: center; font-size: .72rem; color: var(--text-light); margin-top: .45rem; font-weight: 300; }
+
+  /* ══════════════════════════════════════
+     SETTINGS MODAL
+     ══════════════════════════════════════ */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(15,58,62,.5); z-index: 100; align-items: center; justify-content: center; }
+  .modal-overlay.open { display: flex; }
+  .modal { width: 95%; max-width: 640px; max-height: 90vh; background: var(--card); border-radius: 14px; display: flex; flex-direction: column; box-shadow: 0 20px 60px rgba(22,77,82,.25); overflow: hidden; }
+  .modal-head { padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; background: var(--cream); }
+  .modal-head h2 { flex: 1; font-family: var(--font-heading); font-size: 1.15rem; color: var(--teal); }
+  .modal-close { width: 36px; height: 36px; border-radius: 50%; border: none; background: var(--cream-warm); cursor: pointer; font-size: 1.2rem; display: flex; align-items: center; justify-content: center; color: var(--text-light); transition: all .15s; }
+  .modal-close:hover { background: var(--border); color: var(--teal); }
+
+  .tabs { display: flex; border-bottom: 1px solid var(--border); padding: 0 1.5rem; background: var(--cream); }
+  .tab { padding: .7rem 1rem; font-size: .86rem; cursor: pointer; border-bottom: 2px solid transparent; color: var(--text-light); font-weight: 500; transition: all .15s; font-family: var(--font-body); }
+  .tab:hover { color: var(--teal); }
+  .tab.active { color: var(--teal); border-color: var(--gold); }
+  .modal-body { flex: 1; overflow-y: auto; padding: 1.5rem; }
+
+  .fg { margin-bottom: 1.15rem; }
+  .fg label { display: block; font-size: .85rem; font-weight: 600; margin-bottom: .3rem; color: var(--teal); }
+  .fg .hint { font-size: .78rem; color: var(--text-light); margin-bottom: .35rem; line-height: 1.45; }
+  .fg input, .fg textarea, .fg select { width: 100%; padding: .6rem .8rem; border: 1.5px solid var(--border); border-radius: 8px; font-size: .9rem; font-family: var(--font-body); outline: none; background: var(--cream); transition: border .15s; color: var(--text); }
+  .fg input:focus, .fg textarea:focus { border-color: var(--teal); }
+  .fg textarea { resize: vertical; min-height: 80px; }
+  .fg-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .btn-row { display: flex; gap: .5rem; justify-content: flex-end; margin-top: 1rem; }
+  .btn { padding: .55rem 1.1rem; border-radius: 6px; font-size: .86rem; font-weight: 500; cursor: pointer; border: 1px solid var(--border); transition: all .15s; font-family: var(--font-body); }
+  .btn-primary { background: var(--teal); color: var(--cream); border-color: var(--teal); }
+  .btn-primary:hover { background: var(--teal-light); }
+  .btn-secondary { background: var(--card); color: var(--text); }
+  .btn-secondary:hover { background: var(--cream); }
+  .btn-danger { background: var(--card); color: var(--danger); border-color: var(--danger); }
+  .btn-danger:hover { background: #fdf0ef; }
+  .btn-sm { padding: .35rem .7rem; font-size: .8rem; }
+  .btn-gold { background: var(--gold); color: #fff; border-color: var(--gold); }
+  .btn-gold:hover { background: var(--gold-dark); }
+
+  .api-key-wrap { display: flex; gap: .5rem; }
+  .api-key-wrap input { flex: 1; }
+  .api-key-wrap .btn { flex-shrink: 0; }
+
+  /* ── Documents ── */
+  .doc-item { display: flex; align-items: center; gap: .75rem; padding: .85rem; border: 1px solid var(--border); border-radius: 10px; margin-bottom: .5rem; background: var(--cream); }
+  .doc-item .doc-icon { width: 36px; height: 36px; border-radius: 8px; background: var(--cream-warm); display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--teal); }
+  .doc-item .doc-info { flex: 1; }
+  .doc-item .doc-name { font-weight: 600; font-size: .88rem; color: var(--teal); }
+  .doc-item .doc-meta { font-size: .76rem; color: var(--text-light); }
+  .doc-item .doc-actions { display: flex; gap: .3rem; }
+
+  .drop-zone { border: 2px dashed var(--gold-light); border-radius: 12px; padding: 2rem; text-align: center; color: var(--text-light); font-size: .88rem; cursor: pointer; transition: all .15s; margin-top: .75rem; background: var(--cream); }
+  .drop-zone:hover, .drop-zone.dragover { border-color: var(--teal); background: var(--cream-warm); color: var(--teal); }
+  .drop-zone input { display: none; }
+
+  .toast { position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%); background: var(--teal); color: var(--cream); padding: .75rem 1.5rem; border-radius: 10px; font-size: .88rem; z-index: 200; box-shadow: 0 4px 20px rgba(22,77,82,.3); animation: fadeUp .3s ease; font-family: var(--font-body); }
+
+  /* ── Markdown helpers ── */
+  .bubble h1, .bubble h2, .bubble h3 { font-family: var(--font-heading); margin-top: .8rem; margin-bottom: .4rem; }
+  .bubble blockquote { border-left: 3px solid var(--gold); padding-left: .75rem; margin: .5rem 0; color: var(--text-light); font-style: italic; }
+  .bubble hr { border: none; border-top: 1px solid var(--border); margin: .75rem 0; }
+
+  @media (max-width: 600px) {
+    .header h1 { font-size: 1rem; }
+    .header-actions { gap: .3rem; }
+    .hdr-btn span { display: none; }
+    .modal { width: 100%; height: 100vh; max-height: 100vh; border-radius: 0; }
+    .fg-row { grid-template-columns: 1fr; }
+    .welcome h2 { font-size: 1.25rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-icon">
+    <svg width="22" height="22" fill="none" stroke="var(--cream)" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+  </div>
+  <div class="header-text">
+    <h1>Psychometric Test Knowledge Base</h1>
+    <p>MLEA &middot; Occupational Therapy Capability Experts</p>
+  </div>
+  <div class="header-actions">
+    <button class="hdr-btn" id="settingsBtn"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 15.5A3.5 3.5 0 1 0 12 8.5a3.5 3.5 0 0 0 0 7z"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Settings</span></button>
+    <div title="API Status"><span class="status-dot none" id="statusDot"></span></div>
+  </div>
+</div>
+
+<!-- ══════════ CHAT ══════════ -->
+<div class="chat-area" id="chatArea">
+  <div class="welcome" id="welcome">
+    <div class="welcome-icon"><svg width="34" height="34" fill="none" stroke="var(--cream)" stroke-width="1.5" viewBox="0 0 24 24"><path d="M9.663 17h4.674M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg></div>
+    <h2>How can <span>we help?</span></h2>
+    <p>Ask a question about psychometric test selection and receive an answer drawn from the knowledge documents loaded into this system.</p>
+    <div class="setup-hint" id="setupHint" style="display:none;">
+      To get started, open <a id="setupLink">Settings</a> and add your API key. This connects the knowledge base to an AI model so it can answer your questions naturally.
+    </div>
+  </div>
+  <div class="suggestions" id="suggestions">
+    <div class="suggestions-label">Try asking:</div>
+    <div class="suggestion-chips" id="suggestionChips"></div>
+  </div>
+</div>
+
+<div class="input-bar">
+  <div class="input-wrap">
+    <input type="text" id="userInput" placeholder="Type your question..." autocomplete="off">
+    <button class="send-btn" id="sendBtn" title="Send"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+  </div>
+  <div class="powered">Powered by AI &middot; <span id="docCountLabel">0 documents</span> loaded</div>
+</div>
+
+<!-- ══════════ SETTINGS MODAL ══════════ -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>Settings</h2>
+      <button class="modal-close" id="modalClose">&times;</button>
+    </div>
+    <div class="tabs" id="settingsTabs">
+      <div class="tab active" data-tab="api">API Connection</div>
+      <div class="tab" data-tab="documents">Documents</div>
+      <div class="tab" data-tab="behaviour">Behaviour</div>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════
+//  STORAGE
+// ══════════════════════════════════════════════════════
+const STORE_KEY = "mlea_psychometric_kb_v3";
+const DEFAULT_SYSTEM_PROMPT = `You are a helpful knowledge base assistant for MLEA (Occupational Therapy Capability Experts). Your job is to answer questions accurately and concisely based ONLY on the reference documents provided below.
+
+Rules:
+- Answer based on the provided documents. If the answer isn't in the documents, say so clearly.
+- Be concise and direct — the user wants a quick answer, not an essay.
+- When relevant, cite which section or document your answer comes from.
+- Use bullet points for lists, but keep answers conversational.
+- If a question is ambiguous, give the most likely interpretation and briefly note alternatives.
+- Format key terms in bold for scannability.`;
+
+const DEFAULT_DOCS = [
+  {
+    id: "psychometric-tests",
+    name: "Choosing Psychometric Tests (CB edit 14.11.16)",
+    content: `CHOOSING WHICH TEST TO USE
+
+General Overview:
+a. Core Abilities Assessment -- if you're going to consider retraining in the opinion.
+b. Differential Aptitudes Test -- used to assess specific aptitudes (numerical, special, abstract, mechanical, language)
+c. Occupational Solution -- specifically assess a person's ability to work in a specific occupation/field.
+d. CAI-VOC -- administer predominantly to young clients who have no career direction.
+
+Core Abilities Assessment (15 minutes to administer -- timed assessment)
+a. Typically used for people who you may need to consider retraining for, and you think they probably wouldn't be able to successfully retrain (e.g. people who have been tradies or labourers their whole life, and now are only fit for sedentary and/or administrative positions).
+b. A measure of general mental ability. Not comprehensive (only 15 minutes in duration), but a good screener and overall (big-picture) measure.
+c. Assesses a client's ability to learn, understand, and problem solve.
+d. Provides a guide as to a person's capacity to learn concepts and tasks, apply sound reasoning, and draw accurate conclusions from information.
+e. The scores can be compared to different standardisation groups to predict a person's success (or lack thereof) in a particular field, e.g. mid-level positions as production/manufacturing employees, maintenance employees, administrative positions, front-line supervisors, call centre/telemarketing employees, etc. This is useful for formulating arguments against insurer's employability reports.
+
+Differential Aptitudes Test (DAT) (15-20 minutes' average to administer)
+a. The DAT can be used to measure any combination of verbal, abstract, mechanical, spatial, and language abilities (these are five separate tests).
+b. Each ability is measured through its own individual test. We usually decide which ones to administer dependent on the questions we want to answer.
+  i. For example, if someone was previously a mechanic, but the insurer is saying they want this person to work in a customer service or administrative position, we would administer the person the verbal, language, and abstract reasoning measures as these are the skills and abilities required in customer service or administration.
+  ii. On the other hand, if we were testing someone's abilities to return to their own work/previous occupation (e.g. a mechanic), and they had a significant psychological condition, or brain injury, then we would administer tests relevant to their previous occupation (e.g. mechanical and spatial reasoning).
+
+Occupational Solution/Suite (45 to 60 minutes to administer)
+a. This test is a comprehensive measure of a person's "fit" to a particular occupation, so is mainly used when formulating arguments against insurers/defendants. E.g. when insurers employability assessments say the client could be a customer service officer, you could administer the occupational solution for Customer Service, but only if they don't already have the transferrable skills or experience to work in customer service.
+b. The Occupational Suite includes assessment of a person's personality, personal work style, cognitive abilities, aptitude assessment, and critical thinking ability.
+c. Results can be used to compare to a number of different norm groups, including customer service positions, financial positions (e.g. accountant, administrative personnel, bank teller), and manufacturing positions (e.g. engineer, front-line supervisor, production employee).
+d. The results provide the following scores:
+  i. Overall Fit: How well they "fit" with the job based on personality and abilities
+  ii. Ability summary: The person's overall capacity for core skills and abilities required of a particular occupation
+  iii. Ability details: Provides specific scores on the specific skills and abilities required of individuals employed in a specific field, as well as their results on personality measures, compared to employees in the specified field.
+
+Career Assessment Inventory (CAI-VOC) (30 minutes to administer)
+a. This is a comprehensive vocational interests' assessment.
+b. Typically use this test for younger clients who don't have any idea what they want to do when they're older (e.g. teenagers). Use it for ages 15 and up.
+c. It can also be a good assessment to administer if the client retains some capacity for employment, however not within their ETE. It can be useful in answering questions of retraining, although often we find that the person's results show that their vocational interests was that of the occupations that were within their ETE.
+d. This assessment is more useful for young clients who may not have decided on their career intentions, or for adults who have only ever worked in one job, and are no longer able to do that particular job.`,
+    addedAt: new Date().toISOString()
+  }
+];
+
+function loadSettings() {
+  try { const raw = localStorage.getItem(STORE_KEY); if (raw) return JSON.parse(raw); } catch(e) {}
+  return { provider: "anthropic", apiKey: "", model: "", systemPrompt: DEFAULT_SYSTEM_PROMPT, documents: JSON.parse(JSON.stringify(DEFAULT_DOCS)), conversationHistory: [] };
+}
+
+let S = loadSettings();
+function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch(e) {} updateUI(); }
+
+// ══════════════════════════════════════════════════════
+//  PROVIDERS
+// ══════════════════════════════════════════════════════
+const PROVIDERS = {
+  anthropic: {
+    label: "Anthropic (Claude)", models: [
+      { id: "claude-sonnet-4-6", label: "Claude Sonnet 4.6 (recommended)" },
+      { id: "claude-haiku-4-5-20251001", label: "Claude Haiku 4.5 (fast, cheaper)" },
+      { id: "claude-opus-4-6", label: "Claude Opus 4.6 (most capable)" }
+    ], defaultModel: "claude-sonnet-4-6", keyPlaceholder: "sk-ant-api03-...",
+    endpoint: "https://api.anthropic.com/v1/messages",
+    buildRequest(msgs, sys, model) { return { url: this.endpoint, headers: { "Content-Type": "application/json", "x-api-key": S.apiKey, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" }, body: JSON.stringify({ model, max_tokens: 2048, system: sys, messages: msgs }) }; },
+    parseResponse(d) { if (d.error) throw new Error(d.error.message || JSON.stringify(d.error)); return d.content?.[0]?.text || "No response."; }
+  },
+  openai: {
+    label: "OpenAI (GPT)", models: [
+      { id: "gpt-4o", label: "GPT-4o (recommended)" },
+      { id: "gpt-4o-mini", label: "GPT-4o Mini (fast, cheaper)" },
+      { id: "gpt-4-turbo", label: "GPT-4 Turbo" }
+    ], defaultModel: "gpt-4o", keyPlaceholder: "sk-proj-...",
+    endpoint: "https://api.openai.com/v1/chat/completions",
+    buildRequest(msgs, sys, model) { return { url: this.endpoint, headers: { "Content-Type": "application/json", "Authorization": `Bearer ${S.apiKey}` }, body: JSON.stringify({ model, max_tokens: 2048, messages: [{ role: "system", content: sys }, ...msgs] }) }; },
+    parseResponse(d) { if (d.error) throw new Error(d.error.message || JSON.stringify(d.error)); return d.choices?.[0]?.message?.content || "No response."; }
+  }
+};
+function getProvider() { return PROVIDERS[S.provider] || PROVIDERS.anthropic; }
+function getModel() { return S.model || getProvider().defaultModel; }
+
+// ══════════════════════════════════════════════════════
+//  API
+// ══════════════════════════════════════════════════════
+async function askAI(userMessage) {
+  if (!S.apiKey) throw new Error("NO_KEY");
+  const docCtx = S.documents.map(d => `--- DOCUMENT: ${d.name} ---\n${d.content}\n--- END ---`).join("\n\n");
+  const fullSys = S.systemPrompt + "\n\n=== REFERENCE DOCUMENTS ===\n\n" + docCtx;
+  S.conversationHistory.push({ role: "user", content: userMessage });
+  if (S.conversationHistory.length > 20) S.conversationHistory = S.conversationHistory.slice(-20);
+  const p = getProvider(), m = getModel();
+  const { url, headers, body } = p.buildRequest(S.conversationHistory, fullSys, m);
+  const resp = await fetch(url, { method: "POST", headers, body });
+  const data = await resp.json();
+  const answer = p.parseResponse(data);
+  S.conversationHistory.push({ role: "assistant", content: answer });
+  save();
+  return answer;
+}
+
+// ══════════════════════════════════════════════════════
+//  MARKDOWN
+// ══════════════════════════════════════════════════════
+function md(text) {
+  let h = text.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+    .replace(/^### (.+)$/gm,"<h3>$1</h3>").replace(/^## (.+)$/gm,"<h3>$1</h3>")
+    .replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/\*(.+?)\*/g,"<em>$1</em>")
+    .replace(/`([^`]+)`/g,"<code>$1</code>").replace(/^---$/gm,"<hr>");
+  h = h.replace(/(^[-*]\s.+(\n|$))+/gm, m => { const items = m.trim().split("\n").map(l => `<li>${l.replace(/^[-*]\s/,"")}</li>`).join(""); return `<ul>${items}</ul>`; });
+  h = h.replace(/(^\d+\.\s.+(\n|$))+/gm, m => { const items = m.trim().split("\n").map(l => `<li>${l.replace(/^\d+\.\s/,"")}</li>`).join(""); return `<ol>${items}</ol>`; });
+  h = h.replace(/\n\n+/g,"</p><p>").replace(/\n/g,"<br>");
+  h = "<p>" + h + "</p>";
+  return h.replace(/<p>\s*<\/p>/g,"").replace(/<p>\s*(<[uoh])/g,"$1").replace(/(<\/[uoh][lr]?>)\s*<\/p>/g,"$1");
+}
+
+// ══════════════════════════════════════════════════════
+//  CHAT UI
+// ══════════════════════════════════════════════════════
+const chatArea = document.getElementById("chatArea"), input = document.getElementById("userInput"), sendBtn = document.getElementById("sendBtn"), chipsEl = document.getElementById("suggestionChips");
+const SUGGESTED = ["What tests are available and how long does each take?","Which test for a tradie who needs retraining?","The insurer says my client can do customer service \u2014 what test?","My client has a brain injury \u2014 how do I assess capacity?","What\u2019s the minimum age for the CAI-VOC?","What scores does the Occupational Solution provide?","How do I choose which DAT sub-tests to give?","How can I argue against an insurer\u2019s employability report?"];
+chipsEl.innerHTML = SUGGESTED.map(q => `<div class="suggestion-chip">${q}</div>`).join("");
+
+const avatarSVG = `<svg fill="none" stroke="var(--cream)" stroke-width="2" viewBox="0 0 24 24"><path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>`;
+
+function addMsg(type, html) {
+  const d = document.createElement("div"); d.className = `msg msg-${type}`;
+  if (type==="ai") d.innerHTML = `<div class="avatar">${avatarSVG}</div><div class="bubble">${html}</div>`;
+  else d.innerHTML = `<div class="bubble">${html}</div>`;
+  chatArea.appendChild(d); chatArea.scrollTop = chatArea.scrollHeight;
+}
+function addTyping() {
+  const d = document.createElement("div"); d.className="msg msg-ai"; d.id="typing-ind";
+  d.innerHTML = `<div class="avatar">${avatarSVG}</div><div class="bubble"><div class="typing"><span></span><span></span><span></span></div></div>`;
+  chatArea.appendChild(d); chatArea.scrollTop = chatArea.scrollHeight;
+}
+function buildSources(sources) {
+  if (!sources.length) return "";
+  return `<div class="sources"><div class="sources-label">References</div>${sources.map(s => `<span class="source-chip"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>${s}</span>`).join("")}</div>`;
+}
+
+async function handleQuery(q) {
+  document.getElementById("welcome").style.display = "none";
+  const s = document.getElementById("suggestions"); if (s) s.remove();
+  chatArea.querySelectorAll(".suggestions").forEach(e => e.remove());
+  addMsg("user", q.replace(/</g,"&lt;").replace(/>/g,"&gt;"));
+  input.value = ""; sendBtn.disabled = true;
+  addTyping();
+  try {
+    const answer = await askAI(q);
+    const ti = document.getElementById("typing-ind"); if (ti) ti.remove();
+    addMsg("ai", md(answer));
+  } catch (err) {
+    const ti = document.getElementById("typing-ind"); if (ti) ti.remove();
+    if (err.message === "NO_KEY") addMsg("ai", `<p>An API key is needed to answer questions. Click <strong>Settings</strong> in the header to configure your connection.</p>`);
+    else addMsg("ai", `<p>Something went wrong: <code>${err.message}</code></p><p>Check your API key and try again.</p>`);
+  }
+  sendBtn.disabled = false; input.focus();
+}
+
+sendBtn.addEventListener("click", () => { const q = input.value.trim(); if (q) handleQuery(q); });
+input.addEventListener("keydown", e => { if (e.key==="Enter") { const q = input.value.trim(); if (q) handleQuery(q); } });
+chatArea.addEventListener("click", e => { if (e.target.classList.contains("suggestion-chip")) handleQuery(e.target.textContent); });
+
+// ══════════════════════════════════════════════════════
+//  SETTINGS
+// ══════════════════════════════════════════════════════
+const modal = document.getElementById("modalOverlay"), modalBody = document.getElementById("modalBody");
+let activeTab = "api";
+document.getElementById("settingsBtn").addEventListener("click", () => { modal.classList.add("open"); renderSettings(); });
+document.getElementById("modalClose").addEventListener("click", () => modal.classList.remove("open"));
+document.getElementById("setupLink")?.addEventListener("click", () => { modal.classList.add("open"); renderSettings(); });
+modal.addEventListener("click", e => { if (e.target===modal) modal.classList.remove("open"); });
+document.getElementById("settingsTabs").addEventListener("click", e => {
+  if (e.target.classList.contains("tab")) { document.querySelectorAll(".tab").forEach(t => t.classList.remove("active")); e.target.classList.add("active"); activeTab = e.target.dataset.tab; renderSettings(); }
+});
+
+function toast(msg) { const t = document.createElement("div"); t.className="toast"; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),2500); }
+function renderSettings() { if (activeTab==="api") renderAPI(); else if (activeTab==="documents") renderDocuments(); else if (activeTab==="behaviour") renderBehaviour(); }
+
+function renderAPI() {
+  const p = getProvider();
+  const maskedKey = S.apiKey ? S.apiKey.slice(0,10)+"..."+S.apiKey.slice(-4) : "";
+  modalBody.innerHTML = `
+    <div class="fg"><label>AI Provider</label><select id="providerSel">${Object.entries(PROVIDERS).map(([k,v])=>`<option value="${k}" ${k===S.provider?"selected":""}>${v.label}</option>`).join("")}</select></div>
+    <div class="fg"><label>API Key</label><div class="hint">Your key is stored locally in this browser only and sent directly to the provider.</div><div class="api-key-wrap"><input id="apiKeyInput" type="password" placeholder="${p.keyPlaceholder}" value="${S.apiKey}"><button class="btn btn-sm btn-secondary" id="toggleKeyVis">Show</button></div>${maskedKey?`<div style="font-size:.78rem;color:var(--text-light);margin-top:.3rem;">Current: ${maskedKey}</div>`:""}</div>
+    <div class="fg"><label>Model</label><select id="modelSel">${p.models.map(m=>`<option value="${m.id}" ${(S.model||p.defaultModel)===m.id?"selected":""}>${m.label}</option>`).join("")}</select></div>
+    <div class="btn-row"><button class="btn btn-secondary" id="testBtn">Test Connection</button><button class="btn btn-primary" id="saveApiBtn">Save</button></div>
+    <div id="testResult" style="margin-top:.75rem;font-size:.85rem;"></div>`;
+  document.getElementById("toggleKeyVis").addEventListener("click",()=>{ const i=document.getElementById("apiKeyInput"); i.type=i.type==="password"?"text":"password"; document.getElementById("toggleKeyVis").textContent=i.type==="password"?"Show":"Hide"; });
+  document.getElementById("providerSel").addEventListener("change",e=>{ S.provider=e.target.value; S.model=""; save(); renderAPI(); });
+  document.getElementById("saveApiBtn").addEventListener("click",()=>{ S.apiKey=document.getElementById("apiKeyInput").value.trim(); S.model=document.getElementById("modelSel").value; save(); toast("API settings saved"); });
+  document.getElementById("testBtn").addEventListener("click",async()=>{
+    const key=document.getElementById("apiKeyInput").value.trim(), model=document.getElementById("modelSel").value, res=document.getElementById("testResult");
+    if (!key) { res.innerHTML='<span style="color:var(--danger)">Enter an API key first.</span>'; return; }
+    S.apiKey=key; S.model=model;
+    res.innerHTML='<span style="color:var(--text-light)">Testing...</span>';
+    try { const pr=getProvider(), {url,headers,body}=pr.buildRequest([{role:"user",content:"Reply with exactly: Connection successful."}],"You are a test.",model); const r=await fetch(url,{method:"POST",headers,body}); const d=await r.json(); const t=pr.parseResponse(d); res.innerHTML=`<span style="color:var(--success)">Connected! "${t.slice(0,60)}"</span>`; save(); } catch(e) { res.innerHTML=`<span style="color:var(--danger)">Failed: ${e.message}</span>`; }
+  });
+}
+
+function renderDocuments() {
+  let h = `<div class="hint" style="margin-bottom:1rem;">These documents are the knowledge base. The AI reads all of them when answering questions.</div>`;
+  for (const doc of S.documents) {
+    const preview = doc.content.slice(0,120).replace(/</g,"&lt;")+"...";
+    const size = (new Blob([doc.content]).size/1024).toFixed(1);
+    h += `<div class="doc-item" data-id="${doc.id}"><div class="doc-icon"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><div class="doc-info"><div class="doc-name">${doc.name}</div><div class="doc-meta">${size} KB &middot; ${preview}</div></div><div class="doc-actions"><button class="btn btn-sm btn-secondary doc-edit" data-id="${doc.id}">Edit</button><button class="btn btn-sm btn-danger doc-del" data-id="${doc.id}">Remove</button></div></div>`;
+  }
+  h += `<div style="margin-top:1rem;display:flex;gap:.4rem;flex-wrap:wrap;"><button class="btn btn-primary" id="addDocBtn">+ Add Document</button><button class="btn btn-secondary" id="exportDocsBtn">Export All</button><button class="btn btn-secondary" id="importDocsBtn">Import</button><input type="file" id="importDocsFile" accept=".json,.txt,.md" style="display:none;"></div>`;
+  h += `<div class="drop-zone" id="dropZone"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="display:block;margin:0 auto .5rem;"><path d="M7 18a4.6 4.6 0 01-.87-9.12A5.5 5.5 0 0117.24 10 4 4 0 0118 18H7z"/><path d="M15 13l-3-3m0 0l-3 3m3-3v9"/></svg>Drop a .txt or .md file here to add it<input type="file" id="dropFileInput" accept=".txt,.md"></div>`;
+  modalBody.innerHTML = h;
+  modalBody.querySelectorAll(".doc-edit").forEach(b=>b.addEventListener("click",()=>renderDocEditor(b.dataset.id)));
+  modalBody.querySelectorAll(".doc-del").forEach(b=>b.addEventListener("click",()=>{ if(confirm("Remove this document?")){ S.documents=S.documents.filter(d=>d.id!==b.dataset.id); save(); renderDocuments(); toast("Removed"); } }));
+  document.getElementById("addDocBtn").addEventListener("click",()=>renderDocEditor(null));
+  document.getElementById("exportDocsBtn").addEventListener("click",()=>{ const bl=new Blob([JSON.stringify({documents:S.documents},null,2)],{type:"application/json"}); const a=document.createElement("a"); a.href=URL.createObjectURL(bl); a.download="knowledge_base_export.json"; a.click(); toast("Exported"); });
+  document.getElementById("importDocsBtn").addEventListener("click",()=>document.getElementById("importDocsFile").click());
+  document.getElementById("importDocsFile").addEventListener("change",handleImport);
+  const dz=document.getElementById("dropZone"), dfi=document.getElementById("dropFileInput");
+  dz.addEventListener("click",()=>dfi.click());
+  dz.addEventListener("dragover",e=>{e.preventDefault();dz.classList.add("dragover");});
+  dz.addEventListener("dragleave",()=>dz.classList.remove("dragover"));
+  dz.addEventListener("drop",e=>{e.preventDefault();dz.classList.remove("dragover");if(e.dataTransfer.files.length)handleFileAdd(e.dataTransfer.files[0]);});
+  dfi.addEventListener("change",e=>{if(e.target.files.length)handleFileAdd(e.target.files[0]);});
+}
+
+function handleFileAdd(file) { const r=new FileReader(); r.onload=e=>{ S.documents.push({id:"doc-"+Date.now().toString(36),name:file.name,content:e.target.result,addedAt:new Date().toISOString()}); save(); renderDocuments(); toast(`Added "${file.name}"`); }; r.readAsText(file); }
+function handleImport(e) { const f=e.target.files[0]; if(!f)return; const r=new FileReader(); r.onload=ev=>{ try { if(f.name.endsWith(".json")){ const d=JSON.parse(ev.target.result); const docs=d.documents||d; if(!Array.isArray(docs))throw new Error("Expected array"); S.documents=docs; save(); renderDocuments(); toast(`Imported ${docs.length} documents`); } else handleFileAdd(f); } catch(err){ alert("Import failed: "+err.message); } }; r.readAsText(f); }
+
+function renderDocEditor(docId) {
+  const existing = docId ? S.documents.find(d=>d.id===docId) : null;
+  const doc = existing || { id:"", name:"", content:"" };
+  modalBody.innerHTML = `
+    <h3 style="margin-bottom:1rem;font-family:var(--font-heading);color:var(--teal);">${existing?"Edit Document":"Add New Document"}</h3>
+    <div class="fg"><label>Document Name</label><input id="docName" value="${doc.name}" placeholder="e.g. Choosing Psychometric Tests"></div>
+    <div class="fg"><label>Content</label><div class="hint">Paste or type the full document content. The AI will use this text to answer questions.</div><textarea id="docContent" rows="14" style="font-family:monospace;font-size:.85rem;">${doc.content.replace(/</g,"&lt;")}</textarea></div>
+    <div class="btn-row"><button class="btn btn-secondary" id="docCancel">Cancel</button><button class="btn btn-primary" id="docSave">${existing?"Save Changes":"Add Document"}</button></div>`;
+  document.getElementById("docCancel").addEventListener("click",renderDocuments);
+  document.getElementById("docSave").addEventListener("click",()=>{
+    const name=document.getElementById("docName").value.trim(), content=document.getElementById("docContent").value.trim();
+    if(!name||!content){alert("Name and content are required.");return;}
+    if(existing){existing.name=name;existing.content=content;toast("Updated");}
+    else{S.documents.push({id:"doc-"+Date.now().toString(36),name,content,addedAt:new Date().toISOString()});toast("Added");}
+    save(); renderDocuments();
+  });
+}
+
+function renderBehaviour() {
+  modalBody.innerHTML = `
+    <div class="fg"><label>System Prompt</label><div class="hint">Instructions the AI receives before every conversation. Loaded documents are appended automatically.</div><textarea id="sysPrompt" rows="10" style="font-family:monospace;font-size:.85rem;">${S.systemPrompt.replace(/</g,"&lt;")}</textarea></div>
+    <div class="fg"><label>Conversation History</label><div class="hint">The AI remembers the last ${Math.floor((S.conversationHistory||[]).length/2)} exchanges. Clear to start fresh.</div><button class="btn btn-secondary" id="clearHistBtn">Clear History</button></div>
+    <div class="fg"><label>Reset Everything</label><div class="hint">Resets all settings, documents, and history to defaults.</div><button class="btn btn-danger" id="resetAllBtn">Reset to Defaults</button></div>
+    <div class="btn-row"><button class="btn btn-primary" id="saveBehaviourBtn">Save</button></div>`;
+  document.getElementById("saveBehaviourBtn").addEventListener("click",()=>{S.systemPrompt=document.getElementById("sysPrompt").value;save();toast("Saved");});
+  document.getElementById("clearHistBtn").addEventListener("click",()=>{S.conversationHistory=[];save();toast("Cleared");});
+  document.getElementById("resetAllBtn").addEventListener("click",()=>{if(confirm("Reset everything?")){localStorage.removeItem(STORE_KEY);S=loadSettings();save();renderSettings();toast("Reset");}});
+}
+
+// ══════════════════════════════════════════════════════
+//  UI STATUS
+// ══════════════════════════════════════════════════════
+function updateUI() {
+  const dot = document.getElementById("statusDot");
+  if (S.apiKey) { dot.className="status-dot ok"; dot.title="API key configured"; }
+  else { dot.className="status-dot none"; dot.title="No API key set"; }
+  document.getElementById("docCountLabel").textContent = `${S.documents.length} document${S.documents.length!==1?"s":""} loaded`;
+  const hint = document.getElementById("setupHint");
+  if (hint) hint.style.display = S.apiKey ? "none" : "block";
+}
+updateUI(); input.focus();
+</script>
+</body>
+</html>
